@@ -2,7 +2,7 @@ name: NanoBend native fixture parity
 on:
   push:
     branches: [test/nanobend-native-parity]
-    paths: ['.github/workflows/nanobend-native.yml']
+    paths: ['.github/workflows/nanobend-native.yml', 'examples/nanobend-stack/check_emitter.py']
 permissions:
   contents: read
 jobs:
