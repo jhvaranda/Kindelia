@@ -33,3 +33,37 @@ jobs:
         env:
           EXPECTED_ARCH: ${{ matrix.arch }}
         run: bash harness/examples/nanobend-stack/run-native.sh "$EXPECTED_ARCH" upstream
+
+  bendtt:
+    if: github.repository == 'jhvaranda/Kindelia'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check the Bend laws with the independent kernel
+        shell: bash
+        run: |
+          set -euo pipefail
+          temp="$(mktemp -d)"
+          trap 'rm -rf -- "$temp"' EXIT
+          cd "$temp"
+          curl -fLsS --retry 2 https://github.com/bendlang/bend/releases/download/v2.0.40/bend-2.0.40-linux-x64.tar.gz -o bend.tar.gz
+          printf '%s  %s\n' c9ff8d67bd903fb6ad9a26b43d8a62c01021de82a44d55ce4a3dcd4732113d6b bend.tar.gz | sha256sum -c -
+          curl -fLsS --retry 2 https://github.com/leanprover/lean4/releases/download/v4.34.0/lean-4.34.0-linux.tar.zst -o lean.tar.zst
+          printf '%s  %s\n' caaa98356098c85dc0fcbbd28e1ec66f39eb6551829972b752ff20e1286b646b lean.tar.zst | sha256sum -c -
+          mkdir bend-dist lean-dist
+          tar -xzf bend.tar.gz -C bend-dist
+          tar --zstd -xf lean.tar.zst -C lean-dist
+          bend="$(find "$temp/bend-dist" -type f -path '*/bin/bend' -print -quit)"
+          lean="$(find "$temp/lean-dist" -type f -path '*/bin/lean' -print -quit)"
+          test -x "$bend"
+          test -x "$lean"
+          export PATH="$(dirname "$lean"):$PATH"
+          export HOME="$temp"
+          "$bend" version
+          lean --version
+          cd "$GITHUB_WORKSPACE"
+          "$bend" examples/nanobend-stack/StackLaws.bend --verdict
+          "$bend" examples/nanobend-stack/PROOF.bend --verdict
