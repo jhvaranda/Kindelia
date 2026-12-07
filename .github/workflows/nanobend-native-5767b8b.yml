@@ -1,0 +1,54 @@
+name: NanoBend native matrix after TELL removal
+on:
+  push:
+    branches: [ci/nanobend-native-5767b8b]
+permissions:
+  contents: read
+jobs:
+  fixture:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: x86_64
+          - runner: ubuntu-24.04-arm
+            arch: aarch64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ffbd45d942d62f3b34bec580bc8870a902728a77
+          persist-credentials: false
+          path: harness
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: kindelia/Kindelia
+          ref: 5767b8be28444ecf56a789feaaa3aa0350d307d6
+          persist-credentials: false
+          path: upstream
+      - name: Run unchanged fixtures with the updated source pins
+        env:
+          EXPECTED_ARCH: ${{ matrix.arch }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git -C upstream rev-parse HEAD)" = 5767b8be28444ecf56a789feaaa3aa0350d307d6
+          test "$(git -C upstream rev-parse HEAD:clang/nanobend.c)" = 392579aabdc8d4490039488a3eb781a8123c276a
+          temp="$(mktemp -d)"
+          cp harness/examples/nanobend-stack/{run-native.sh,check_emitter.py} "$temp/"
+          python3 - "$temp" <<'PY'
+          from pathlib import Path
+          import sys
+          root = Path(sys.argv[1])
+          for file, before, after in (
+              ("run-native.sh", "commit=62dbe3f1a923b122ef625798a515e7dc30d3e32a", "commit=5767b8be28444ecf56a789feaaa3aa0350d307d6"),
+              ("check_emitter.py", 'BLOB = "2ea418e599f145546d2cdc2574c171f81fe3e570"', 'BLOB = "392579aabdc8d4490039488a3eb781a8123c276a"'),
+          ):
+              p = root / file
+              data = p.read_text()
+              assert data.count(before) == 1, file
+              p.write_text(data.replace(before, after))
+          PY
+          bash "$temp/run-native.sh" "$EXPECTED_ARCH" upstream
