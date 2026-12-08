@@ -262,6 +262,8 @@ state. It does not override either retention threshold, force eviction,
 or open sockets. The two branches share a prefix through height 128.
 The challenger has only empty blocks after that point and wins by one
 block. The separate height-window fixture above uses a different workload.
+With the NanoBend costs at upstream `aaab388`, the fixture caps each
+update at 32,768 leaves. The historical runs below used a cap of 65,536.
 
 | C observation | Ancestor retained | Ancestor evicted |
 | --- | ---: | ---: |
