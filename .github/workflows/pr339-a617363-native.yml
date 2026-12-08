@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           repository: jhvaranda/Kindelia
-          ref: ffbd45d942d62f3b34bec580bc8870a902728a77
+          ref: 6b4eff6db0cdf3d2bde4bebc50e5c11158a6a88a
           persist-credentials: false
           path: harness
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -35,12 +35,9 @@ jobs:
           EXPECTED_ARCH: ${{ matrix.arch }}
         run: |
           set -euo pipefail
-          test "$(git -C harness rev-parse HEAD)" = ffbd45d942d62f3b34bec580bc8870a902728a77
+          test "$(git -C harness rev-parse HEAD)" = 6b4eff6db0cdf3d2bde4bebc50e5c11158a6a88a
           test "$(git -C upstream rev-parse HEAD)" = a6173631ffdaa45d90794c02883d999971b5d6e9
           test "$(git -C upstream rev-parse HEAD:clang/nanobend.c)" = 392579aabdc8d4490039488a3eb781a8123c276a
           h=harness/examples/nanobend-stack
-          grep -Fx 'commit=62dbe3f1a923b122ef625798a515e7dc30d3e32a' "$h/run-native.sh"
-          grep -Fx 'BLOB = "2ea418e599f145546d2cdc2574c171f81fe3e570"' "$h/check_emitter.py"
-          sed -i 's/62dbe3f1a923b122ef625798a515e7dc30d3e32a/a6173631ffdaa45d90794c02883d999971b5d6e9/' "$h/run-native.sh"
-          sed -i 's/2ea418e599f145546d2cdc2574c171f81fe3e570/392579aabdc8d4490039488a3eb781a8123c276a/' "$h/check_emitter.py"
           bash "$h/run-native.sh" "$EXPECTED_ARCH" upstream
+          bash "$h/run-native.sh" "$EXPECTED_ARCH" upstream a6173631ffdaa45d90794c02883d999971b5d6e9
