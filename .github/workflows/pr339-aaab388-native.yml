@@ -1,0 +1,49 @@
+name: PR 339 native fixtures against aaab388
+on:
+  push:
+    branches: ['ci/pr339-aaab388-native-20261208']
+permissions:
+  contents: read
+jobs:
+  fixture:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: x86_64
+          - runner: ubuntu-24.04-arm
+            arch: aarch64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: jhvaranda/Kindelia
+          ref: b22c819e4031f763a22ad0a7da734ac9326c74e0
+          persist-credentials: false
+          path: harness
+          fetch-depth: 2
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: kindelia/Kindelia
+          ref: aaab3885fac667a4f2606f9607d361f1d379633d
+          persist-credentials: false
+          path: upstream
+          fetch-depth: 0
+      - name: Verify sources and run native fixtures
+        shell: bash
+        env:
+          EXPECTED_ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          test "$(git -C harness rev-parse HEAD)" = b22c819e4031f763a22ad0a7da734ac9326c74e0
+          test "$(git -C upstream rev-parse HEAD)" = aaab3885fac667a4f2606f9607d361f1d379633d
+          test "$(git -C upstream rev-parse HEAD:clang/nanobend.c)" = 348757ccc3d5e4feb2a35838b958eec95f0f19ba
+          echo "harness=$(git -C harness rev-parse HEAD) upstream=$(git -C upstream rev-parse HEAD) arch=$(uname -m)"
+          diff_sha=$(git -C harness diff --no-ext-diff HEAD^ HEAD | sha256sum | cut -d ' ' -f 1)
+          echo "patch_sha256=$diff_sha"
+          test "$diff_sha" = d8cdf95cc387ebe8876c196e2d45ba353357d4286684a7a0f6fd3537fa930cb5
+          h=harness/examples/nanobend-stack
+          bash "$h/run-native.sh" "$EXPECTED_ARCH" upstream 62dbe3f1a923b122ef625798a515e7dc30d3e32a
+          bash "$h/run-native.sh" "$EXPECTED_ARCH" upstream aaab3885fac667a4f2606f9607d361f1d379633d
