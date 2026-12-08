@@ -29,6 +29,7 @@ jobs:
           ref: a6173631ffdaa45d90794c02883d999971b5d6e9
           persist-credentials: false
           path: upstream
+          fetch-depth: 0
       - name: Verify sources and run native fixtures
         shell: bash
         env:
