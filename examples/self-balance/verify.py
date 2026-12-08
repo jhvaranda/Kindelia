@@ -45,8 +45,8 @@ def c_run(out,exe,mode,last):
 
 def replay(out,src):
     trace=run([bend,src/rel/"Replay.bend"],out,stdout=subprocess.PIPE).stdout
-    assert trace==(out/"c.trace").read_bytes(), (out,src)
     (out/"bend.trace").write_bytes(trace)
+    assert trace==(out/"c.trace").read_bytes(), (out,src)
 
 def check(out):
     print("upstream",sha,flush=True)
@@ -82,7 +82,7 @@ def check(out):
                 assert rows[h][3:5]==[f"35/{word}","42/42"]
         else:
             assert all(w=="ok" for w in why)
-            work=[int(rows[h][1])-int(rows[h-1][1])-2*520*256 for h in (3,4,5,6)]
+            work=[int(rows[h][1])-int(rows[h-1][1])-2*int(rows[0][1]) for h in (3,4,5,6)]
             slope=1043 if family=="price" else 1046
             assert work==[work[0]+slope*n for n in (0,1,64,1024)]
             print(family,"work for 0/1/64/1024 iterations",*work,flush=True)

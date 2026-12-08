@@ -486,8 +486,8 @@ numbers' bytes, 8 each [T].
 coin of the executing contract's active call frame. It includes the
 incoming Send and reflects earlier debits. Each nested contract reads
 its own frame. No address is supplied and no map entry is read or
-written. There is no action surcharge; the ordinary main resumption
-costs 2^10 and the VM work is paid as usual. Credits to the miner at
+written. The ordinary main-call and VM prices apply, with no
+additional action surcharge. Credits to the miner at
 block end are visible on subsequent calls. Body failure follows the
 ordinary fee and rollback rules.
 

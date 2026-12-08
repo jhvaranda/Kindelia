@@ -168,8 +168,9 @@ else:
     # Exact budget observed for the read in this fixture, with an identical pre-call state.
     (out/"22.work").write_text("218228")
     (out/"23.work").write_text("218227")
-if sys.argv[2:] in (["price","stress"],["hash-price","stress"]):
-    actions[-1] = cmd(vault,0,250000)
+if sys.argv[2:4] in (["price","stress"],["hash-price","stress"]):
+    reads = int(sys.argv[4]) if len(sys.argv) > 4 else 250000
+    actions[-1] = cmd(vault,0,reads)
     (out/"6.work").write_text(str(1<<28))
 for i,a in enumerate(actions,1):
     (out/f"{i}.act").write_text(a)

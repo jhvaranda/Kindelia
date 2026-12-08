@@ -31,6 +31,8 @@ for h,r in enumerate(rows):
         # Payer loses its fee, rotates its key; contract state and sink revert.
         assert int(rows[h-1][2])-int(r[2])==9 and rows[h-1][7]!=r[7]
         assert rows[h-1][3:7]==r[3:7]
-assert int(rows[22][1])-int(rows[21][1])-2*520*256==218228
-assert int(rows[23][1])-int(rows[22][1])-2*520*256==218227
+# Block 0 contributes one fixture path allowance. Each later block contributes two.
+path_work = 2 * int(rows[0][1])
+assert int(rows[22][1])-int(rows[21][1])-path_work==218228
+assert int(rows[23][1])-int(rows[22][1])-path_work==218227
 print("24 block states, 5 rejections, rollback, hash and exact work boundary verified")
