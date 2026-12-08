@@ -1,0 +1,46 @@
+name: PR 339 native fixtures against a617363
+on:
+  push:
+    branches: ['ci/pr339-a617363-native-20261208']
+permissions:
+  contents: read
+jobs:
+  fixture:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: x86_64
+          - runner: ubuntu-24.04-arm
+            arch: aarch64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: jhvaranda/Kindelia
+          ref: ffbd45d942d62f3b34bec580bc8870a902728a77
+          persist-credentials: false
+          path: harness
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: kindelia/Kindelia
+          ref: a6173631ffdaa45d90794c02883d999971b5d6e9
+          persist-credentials: false
+          path: upstream
+      - name: Verify sources and run native fixtures
+        shell: bash
+        env:
+          EXPECTED_ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          test "$(git -C harness rev-parse HEAD)" = ffbd45d942d62f3b34bec580bc8870a902728a77
+          test "$(git -C upstream rev-parse HEAD)" = a6173631ffdaa45d90794c02883d999971b5d6e9
+          test "$(git -C upstream rev-parse HEAD:clang/nanobend.c)" = 392579aabdc8d4490039488a3eb781a8123c276a
+          h=harness/examples/nanobend-stack
+          grep -Fx 'commit=62dbe3f1a923b122ef625798a515e7dc30d3e32a' "$h/run-native.sh"
+          grep -Fx 'BLOB = "2ea418e599f145546d2cdc2574c171f81fe3e570"' "$h/check_emitter.py"
+          sed -i 's/62dbe3f1a923b122ef625798a515e7dc30d3e32a/a6173631ffdaa45d90794c02883d999971b5d6e9/' "$h/run-native.sh"
+          sed -i 's/2ea418e599f145546d2cdc2574c171f81fe3e570/392579aabdc8d4490039488a3eb781a8123c276a/' "$h/check_emitter.py"
+          bash "$h/run-native.sh" "$EXPECTED_ARCH" upstream
